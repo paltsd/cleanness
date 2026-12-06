@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استمارة ممارسات النظافة لدى الأطفال - جمعية فلسطين الغد</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:#1a3d6b; --green-l:#2563ab; --green-p:#e8f0fa;
+  --dark:#1a1a1a; --gray:#6b7280; --gray-l:#f3f4f6;
+  --white:#fff; --border:#d1d5db; --error:#dc2626;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Cairo',sans-serif; background:linear-gradient(160deg,#f0f3f7,#eef3fa,#f5f0fb);
+  min-height:100vh; color:var(--dark); padding:28px 14px; }
+.page-header { text-align:center; margin-bottom:28px; }
+.logo { width:130px; height:130px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px; }
+.logo img { max-width:100%; max-height:100%; object-fit:contain; }
+h1 { font-size:24px; font-weight:900; color:var(--green); margin-bottom:4px; }
+.subtitle { font-size:13px; color:var(--gray); max-width:700px; margin:0 auto; line-height:1.7; }
+.divider { width:80px; height:3px; background:linear-gradient(90deg,var(--green),#c9a227); border-radius:2px; margin:12px auto 0; }
+form { max-width:900px; margin:0 auto; display:flex; flex-direction:column; gap:24px; }
+.card { background:var(--white); border-radius:18px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,.07); border:1px solid rgba(0,0,0,.06); }
+.card-head { padding:14px 24px; display:flex; align-items:center; gap:10px; color:#fff; background:linear-gradient(135deg,var(--green),var(--green-l)); }
+.card-head .ico { font-size:20px; }
+.card-head .ttl { font-size:16px; font-weight:700; }
+.card-body { padding:22px 24px; display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.fg { display:flex; flex-direction:column; gap:5px; }
+.fg.full { grid-column:1/-1; }
+label.l { font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:5px; }
+.req { color:var(--error); font-size:14px; }
+input[type=text],input[type=date],select,textarea { width:100%; padding:10px 13px; border:1.5px solid var(--border); border-radius:9px;
+  font-family:'Cairo',sans-serif; font-size:13.5px; color:var(--dark); background:var(--gray-l); transition:all .2s; outline:none; }
+input:focus,select:focus,textarea:focus { border-color:#60a5fa; background:#fff; box-shadow:0 0 0 3px rgba(96,165,250,.15); }
+input.err,select.err,textarea.err { border-color:var(--error); background:#fff5f5; }
+textarea { resize:vertical; min-height:72px; }
+.hint { font-size:11px; color:var(--gray); }
+.emsg { font-size:11.5px; color:var(--error); font-weight:700; display:none; }
+.emsg.show { display:block; }
+.code-row { display:flex; align-items:center; gap:8px; direction:ltr; }
+.code-row input { text-align:center; }
+.code-row span { font-weight:900; color:var(--gray); }
+/* خيارات الاختيار */
+.opts { display:flex; flex-wrap:wrap; gap:8px; }
+.opt { position:relative; }
+.opt input { position:absolute; opacity:0; inset:0; width:100%; height:100%; cursor:pointer; margin:0; }
+.opt span { display:block; padding:9px 16px; border:1.5px solid var(--border); border-radius:50px; background:var(--gray-l);
+  font-size:13px; font-weight:600; transition:all .15s; }
+.opt input:checked + span { background:linear-gradient(135deg,var(--green),var(--green-l)); color:#fff; border-color:var(--green); }
+.opt input:focus-visible + span { box-shadow:0 0 0 3px rgba(96,165,250,.35); }
+.opts.err .opt span { border-color:var(--error); background:#fff5f5; }
+/* الأسئلة */
+.q-list { padding:6px 24px 18px; display:flex; flex-direction:column; }
+.q { padding:16px 0; border-bottom:1px dashed var(--border); }
+.q:last-child { border-bottom:none; }
+.q-t { font-size:14px; font-weight:700; margin-bottom:10px; display:flex; gap:10px; line-height:1.7; }
+.q-n { background:var(--green-p); color:var(--green); border-radius:50%; min-width:28px; height:28px; display:flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:900; margin-top:1px; }
+.q .emsg { margin-top:6px; }
+.info { background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px 18px; font-size:12.5px; color:#1e40af; line-height:1.8; }
+.note { background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:12px 18px; font-size:12.5px; color:#92400e; max-width:900px; margin:0 auto 18px; line-height:1.8; }
+.stop { background:#fef2f2; border:1px solid #fca5a5; color:#b91c1c; border-radius:10px; padding:14px 18px; font-size:13.5px; font-weight:700; display:none; }
+.stop.show { display:block; }
+.hidden { display:none !important; }
+.submit-wrap { text-align:center; padding-bottom:8px; }
+.btn { background:linear-gradient(135deg,var(--green),var(--green-l)); color:#fff; border:none; padding:15px 52px; font-size:16px;
+  font-weight:700; font-family:'Cairo',sans-serif; border-radius:50px; cursor:pointer; box-shadow:0 6px 24px rgba(26,61,107,.35); transition:all .25s; }
+.btn:hover { transform:translateY(-2px); }
+.btn:disabled { opacity:.65; cursor:not-allowed; transform:none; }
+.toast { position:fixed; top:20px; left:50%; transform:translateX(-50%) translateY(-130px); padding:14px 26px; border-radius:12px;
+  font-size:14px; font-weight:700; z-index:9999; transition:transform .4s cubic-bezier(.175,.885,.32,1.275);
+  box-shadow:0 8px 28px rgba(0,0,0,.2); max-width:90vw; text-align:center; }
+.toast.show { transform:translateX(-50%) translateY(0); }
+.toast.ok { background:#2a7a5a; color:#fff; }
+.toast.fail { background:var(--error); color:#fff; }
+#success-screen { position:fixed; inset:0; z-index:800; background:linear-gradient(160deg,#f0f3f7,#eef3fa,#f5f0fb);
+  display:none; align-items:center; justify-content:center; padding:2rem; overflow:auto; }
+#success-screen.visible { display:flex; }
+.success-card { background:#fff; border-radius:20px; box-shadow:0 8px 32px rgba(0,0,0,.12); padding:2.5rem 2rem;
+  max-width:420px; width:100%; text-align:center; border-top:5px solid #2a7a5a; }
+.success-icon { font-size:64px; margin-bottom:16px; }
+.success-title { font-size:22px; font-weight:900; color:#2a7a5a; margin-bottom:10px; }
+.success-sub { font-size:14px; color:var(--gray); margin-bottom:20px; }
+.btn-again { background:#f3f4f6; color:#374151; border:1px solid var(--border); padding:11px 28px; border-radius:50px; font-family:'Cairo',sans-serif; font-size:14px; font-weight:700; cursor:pointer; }
+@media(max-width:640px){ .card-body { grid-template-columns:1fr; } h1 { font-size:19px; } .btn { padding:13px 32px; font-size:14px; } .q-list { padding:4px 16px 14px; } }
+</style>
+</head>
+<body>
+
+<div id="success-screen">
+  <div class="success-card">
+    <div class="success-icon">✅</div>
+    <div class="success-title">تم حفظ الاستمارة بنجاح</div>
+    <div class="success-sub" id="success-sub">شكراً لك.</div>
+    <button class="btn-again" type="button" id="btn-again">➕ استمارة طفل جديد</button>
+  </div>
+</div>
+
+<div class="page-header">
+  <div class="logo"><img src="logo2.png" alt="جمعية فلسطين الغد"></div>
+  <div style="font-size:12px;color:var(--gray);margin-bottom:6px">جمعية فلسطين الغد للتنمية المجتمعية – تكية أم علي</div>
+  <h1>استمارة ممارسات النظافة والمعرفة الصحية لدى الأطفال – قبلي / بعدي</h1>
+  <p class="subtitle">مشروع توفير مساحات آمنة للتعلم واللعب والتعافي<br>المؤشر 9.2: نسبة الأطفال الذين أظهروا تحسناً في ممارسات النظافة الأساسية بعد جلسات التوعية WASH (المستهدف ≥ 70%)</p>
+  <div class="divider"></div>
+</div>
+
+<div class="note">
+  <b>تعليمات للباحث/ـة:</b> اشرح للطفل الهدف بلغة بسيطة واحصل على موافقته الشفهية، ويحق له التوقف في أي وقت. لا تكتب اسم الطفل، استخدم الرمز فقط.
+  اقرأ السؤال والخيارات بلغة بسيطة، واختر إجابة واحدة فقط. لا تصحّح إجابة الطفل ولا تلمّح إليها. المدة 10 دقائق تقريباً.
+</div>
+
+<form id="frm" novalidate>
+  <div class="card">
+    <div class="card-head"><span class="ico">🪪</span><span class="ttl">بيانات التعريف</span></div>
+    <div class="card-body">
+      <div class="fg">
+        <label class="l">رمز الطفل (الموقع - الرقم) <span class="req">*</span></label>
+        <div class="code-row">
+          <input type="text" id="code_site" placeholder="الموقع" maxlength="6" inputmode="numeric" autocomplete="off">
+          <span>-</span>
+          <input type="text" id="code_no" placeholder="الرقم" maxlength="6" inputmode="numeric" autocomplete="off">
+        </div>
+        <span class="hint">أرقام فقط، مثال: 03 - 017</span>
+        <span class="emsg" id="e_code">⚠ أدخل الموقع والرقم (أرقام فقط)</span>
+      </div>
+      <div class="fg">
+        <label class="l">الجولة <span class="req">*</span></label>
+        <div class="opts" id="g_round" data-name="round"></div>
+        <span class="emsg" id="e_round">⚠ اختر الجولة</span>
+      </div>
+      <div class="fg">
+        <label class="l">الموقع / نقطة التعلم <span class="req">*</span></label>
+        <select id="site">
+          <option value="">اختر نقطة التعلم</option>
+          <option>مخيم السلطان</option>
+          <option>مخيم الكرامة</option>
+          <option>مخيم الصفطاوي</option>
+          <option>مخيم الإسراء</option>
+          <option>مخيم كنعان</option>
+          <option>مخيم فدا</option>
+          <option>مخيم الصياد</option>
+          <option>مخيم الصلاح-الجوازات</option>
+          <option>مخيم رعاية الأيتام</option>
+          <option>مدرسة فلسطين الغد - النصيرات</option>
+          <option>مدرسة نجوم المستقبل</option>
+          <option>مخيم أنصار - جيل الأمل</option>
+          <option>مخيم بسمة أمل</option>
+          <option>مخيم الأيتام</option>
+          <option>مخيم أم القرى</option>
+        </select>
+        <span class="emsg" id="e_site">⚠ أدخل الموقع / نقطة التعلم</span>
+      </div>
+      <div class="fg">
+        <label class="l">التاريخ <span class="req">*</span></label>
+        <input type="date" id="date">
+        <span class="emsg" id="e_date">⚠ أدخل تاريخاً صحيحاً (ليس في المستقبل)</span>
+      </div>
+      <div class="fg">
+        <label class="l">الجنس <span class="req">*</span></label>
+        <div class="opts" id="g_gender" data-name="gender"></div>
+        <span class="emsg" id="e_gender">⚠ اختر الجنس</span>
+      </div>
+      <div class="fg">
+        <label class="l">الفئة العمرية <span class="req">*</span></label>
+        <div class="opts" id="g_age" data-name="age"></div>
+        <span class="emsg" id="e_age">⚠ اختر الفئة العمرية</span>
+      </div>
+      <div class="fg">
+        <label class="l">هل لدى الطفل إعاقة؟ <span class="req">*</span></label>
+        <div class="opts" id="g_disability" data-name="disability"></div>
+        <span class="emsg" id="e_disability">⚠ اختر إجابة</span>
+      </div>
+      <div class="fg">
+        <label class="l">موافقة الطفل <span class="req">*</span></label>
+        <div class="opts" id="g_consent" data-name="consent"></div>
+        <span class="emsg" id="e_consent">⚠ اختر إجابة</span>
+      </div>
+      <div class="fg full">
+        <label class="l">اسم الباحث/ـة <span class="req">*</span></label>
+        <input type="text" id="researcher" placeholder="اسم الباحث/ـة">
+        <span class="emsg" id="e_researcher">⚠ أدخل اسم الباحث/ـة</span>
+      </div>
+      <div class="fg full">
+        <div class="stop" id="stop">⛔ لا توجد موافقة من الطفل: تتوقف المقابلة هنا. يمكنك حفظ الاستمارة لتسجيل الرفض (دون أي أسئلة).</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="questions"></div>
+
+  <div class="card" id="card-notes">
+    <div class="card-head"><span class="ico">📝</span><span class="ttl">ملاحظات الباحث/ـة</span></div>
+    <div class="card-body">
+      <div class="fg full">
+        <textarea id="notes" placeholder="أي ملاحظات (مثلاً: استبدال طفل غائب بطفل من الموقع والجنس والعمر نفسه)" maxlength="500"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="submit-wrap"><button type="submit" class="btn" id="sbtn">💾 حفظ الاستمارة</button></div>
+</form>
+<div class="toast" id="toast"></div>
+
+<script>
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvGAbOTwei8YfODp3ffithlUNZvNKDrEbqYu8ja8e3vgvEB64DcYw2myctJ1yFEVaukg/exec';
+
+const $ = id => document.getElementById(id);
+const digits = v => /^\d+$/.test(v);
+
+// ── الحقول ذات الخيارات الثابتة ──
+const FIELDS = {
+  round:      ['قبلي', 'بعدي'],
+  gender:     ['ذكر', 'أنثى'],
+  age:        ['8–11', '12–15'],
+  disability: ['نعم', 'لا'],
+  consent:    ['نعم', 'لا']
+};
+
+// ── الأسئلة (الخيار الأول = الإجابة المرغوبة، كما في الاستمارة الورقية) ──
+const SC = ['دائماً', 'أحياناً', 'لا'];
+const SECTIONS = [
+  { id: 'A', title: 'القسم أ: الممارسات اليومية (13 سؤالاً)', ico: '🧼', post: false, qs: [
+    [1,  'أمس، هل غسلتَ/غسلتِ يديك قبل الأكل؟', ['بالماء والصابون', 'بالماء فقط', 'لا']],
+    [2,  'أمس، هل غسلتَ/غسلتِ يديك بعد استخدام الحمّام؟', ['بالماء والصابون', 'بالماء فقط', 'لا']],
+    [3,  'هل تغسل يديك بعد العودة من اللعب؟', SC],
+    [4,  'هل تغسل يديك بعد لمس النفايات أو الأشياء المتسخة؟', SC],
+    [5,  'أمس، هل نظّفتَ/نظّفتِ أسنانك بالفرشاة؟', ['نعم', 'لا']],
+    [6,  'خلال الأسبوع الماضي، كم مرة استحممتَ بالماء والصابون؟', ['مرتين أو أكثر', 'مرة', 'ولا مرة']],
+    [7,  'هل تقصّ أظافرك عندما تطول؟', SC],
+    [8,  'هل تشرب من ماء نظيف فقط (الخزان أو نقطة الشرب أو القارورة)؟', SC],
+    [9,  'هل تغسل الكوب قبل أن تشرب به، أو تستخدم كوباً خاصاً بك؟', SC],
+    [10, 'هل تغسل الفاكهة أو الخضار قبل أكلها؟', SC],
+    [11, 'أين ترمي النفايات؟', ['في سلة النفايات', 'على الأرض']],
+    [12, 'ماذا تفعل عند العطس أو السعال؟', ['أغطي بمرفقي أو بمنديل', 'أغطي بيدي', 'لا أغطي']],
+    [13, 'أين تقضي حاجتك عندما تكون في نقطة التعلم أو المخيم؟', ['في الحمّام دائماً', 'أحياناً في مكان مفتوح']]
+  ]},
+  { id: 'B', title: 'القسم ب: المعرفة الصحية (5 أسئلة)', ico: '📚', post: false, qs: [
+    [14, 'هل يكفي الماء وحده لتنظيف اليدين من الجراثيم؟', ['لا، نحتاج الصابون', 'نعم', 'لا أعرف']],
+    [15, 'لماذا نغسل أيدينا بالصابون؟', ['لنزيل الجراثيم ونمنع المرض', 'لتصبح رائحتها جميلة', 'لا أعرف']],
+    [16, 'كم من الوقت نفرك أيدينا بالصابون؟', ['نحو 20 ثانية', 'ثانيتين أو ثلاث', 'لا أعرف']],
+    [17, 'هل يمكن أن يسبّب الماء غير النظيف أمراضاً مثل الإسهال؟', ['نعم', 'لا', 'لا أعرف']],
+    [18, 'هل يمكن أن ينقل الذباب الجراثيم إلى الطعام؟', ['نعم', 'لا', 'لا أعرف']]
+  ]},
+  { id: 'C', title: 'القسم ج: حقيبة النظافة (في القياس البعدي فقط)', ico: '🎒', post: true, qs: [
+    [19, 'هل استلمتَ/استلمتِ حقيبة النظافة من المشروع؟', ['نعم', 'لا']],
+    [20, 'هل تستخدم أدوات الحقيبة (الصابون، الفرشاة، المنشفة…)؟', SC]
+  ]}
+];
+
+// ── بناء الواجهة ──
+function radio(container, name, options, onChange) {
+  options.forEach((o, i) => {
+    const lab = document.createElement('label'); lab.className = 'opt';
+    const inp = document.createElement('input'); inp.type = 'radio'; inp.name = name; inp.value = o;
+    const sp = document.createElement('span'); sp.textContent = o;
+    lab.append(inp, sp); container.appendChild(lab);
+    inp.addEventListener('change', () => { container.classList.remove('err'); const m = container.closest('.fg,.q')?.querySelector('.emsg'); if (m) m.classList.remove('show'); onChange && onChange(); });
+  });
+}
+const val = name => (document.querySelector('input[name="' + name + '"]:checked') || {}).value || '';
+
+Object.keys(FIELDS).forEach(k => radio($('g_' + k), k, FIELDS[k], updateVisibility));
+
+SECTIONS.forEach(sec => {
+  const card = document.createElement('div'); card.className = 'card'; card.id = 'sec_' + sec.id; card.dataset.sec = sec.id;
+  const head = document.createElement('div'); head.className = 'card-head';
+  const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = sec.ico;
+  const ttl = document.createElement('span'); ttl.className = 'ttl'; ttl.textContent = sec.title;
+  head.append(ico, ttl); card.appendChild(head);
+  const list = document.createElement('div'); list.className = 'q-list';
+  sec.qs.forEach(([n, text, opts]) => {
+    const q = document.createElement('div'); q.className = 'q';
+    const t = document.createElement('div'); t.className = 'q-t';
+    const num = document.createElement('span'); num.className = 'q-n'; num.textContent = n;
+    const tx = document.createElement('span'); tx.textContent = text;
+    t.append(num, tx);
+    const g = document.createElement('div'); g.className = 'opts'; g.id = 'g_q' + n;
+    radio(g, 'q' + n, opts);
+    const em = document.createElement('span'); em.className = 'emsg'; em.textContent = '⚠ اختر إجابة واحدة';
+    q.append(t, g, em); list.appendChild(q);
+  });
+  card.appendChild(list);
+  $('questions').appendChild(card);
+});
+
+// ── إظهار/إخفاء حسب الجولة والموافقة ──
+function updateVisibility() {
+  const noConsent = val('consent') === 'لا';
+  const isPost = val('round') === 'بعدي';
+  $('stop').classList.toggle('show', noConsent);
+  SECTIONS.forEach(s => $('sec_' + s.id).classList.toggle('hidden', noConsent || (s.post && !isPost)));
+  $('card-notes').classList.remove('hidden');
+}
+updateVisibility();
+
+// ── مساعدات ──
+function toast(msg, type) {
+  const t = $('toast');
+  t.textContent = (type === 'ok' ? '✅ ' : '❌ ') + msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 4500);
+}
+function setErr(id, show) {
+  $(id)?.classList.toggle('err', show);
+  $('e_' + id)?.classList.toggle('show', show);
+  return !show;
+}
+function groupErr(name, bad) {
+  const g = $('g_' + name); g.classList.toggle('err', bad);
+  g.closest('.fg,.q').querySelector('.emsg').classList.toggle('show', bad);
+  return !bad;
+}
+['code_site', 'code_no'].forEach(id => $(id).addEventListener('input', function () {
+  this.value = this.value.replace(/\D/g, ''); $('e_code').classList.remove('show');
+}));
+$('date').max = new Date().toISOString().slice(0, 10);
+$('date').value = $('date').max;
+
+function validate() {
+  let ok = true;
+  const cs = $('code_site').value.trim(), cn = $('code_no').value.trim();
+  const codeBad = !digits(cs) || !digits(cn);
+  $('e_code').classList.toggle('show', codeBad); if (codeBad) ok = false;
+  ['round', 'gender', 'age', 'disability', 'consent'].forEach(k => { ok = groupErr(k, !val(k)) && ok; });
+  ok = setErr('site', !$('site').value) && ok;
+  const d = $('date').value;
+  ok = setErr('date', !d || d > new Date().toISOString().slice(0, 10) || d < '2020-01-01') && ok;
+  ok = setErr('researcher', $('researcher').value.trim().length < 3) && ok;
+  if (val('consent') === 'نعم') {
+    const isPost = val('round') === 'بعدي';
+    SECTIONS.forEach(s => { if (s.post && !isPost) return; s.qs.forEach(([n]) => { ok = groupErr('q' + n, !val('q' + n)) && ok; }); });
+  }
+  return ok;
+}
+
+function resetForm() {
+  $('frm').reset();
+  document.querySelectorAll('.err').forEach(e => e.classList.remove('err'));
+  document.querySelectorAll('.emsg.show').forEach(e => e.classList.remove('show'));
+  $('date').value = $('date').max;
+  updateVisibility();
+}
+$('btn-again').addEventListener('click', () => {
+  // نبقي بيانات الباحث والموقع والتاريخ والجولة لتسريع التعبئة، ونفرّغ الباقي
+  const keep = { site: $('site').value, researcher: $('researcher').value, date: $('date').value, round: val('round'), code_site: $('code_site').value };
+  resetForm();
+  $('site').value = keep.site; $('researcher').value = keep.researcher; $('date').value = keep.date; $('code_site').value = keep.code_site;
+  if (keep.round) { const r = document.querySelector('input[name="round"][value="' + keep.round + '"]'); r.checked = true; updateVisibility(); }
+  $('success-screen').classList.remove('visible');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+$('frm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!validate()) {
+    toast('يرجى تصحيح الأخطاء أولاً', 'fail');
+    document.querySelector('.emsg.show')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const consent = val('consent') === 'نعم';
+  const isPost = val('round') === 'بعدي';
+  const code = $('code_site').value.trim() + '-' + $('code_no').value.trim();
+  const payload = {
+    code: code, round: val('round'), site: $('site').value.trim(), date: $('date').value,
+    gender: val('gender'), age: val('age'), disability: val('disability'), consent: val('consent'),
+    researcher: $('researcher').value.trim(), notes: $('notes').value.trim()
+  };
+  if (consent) SECTIONS.forEach(s => { if (s.post && !isPost) return; s.qs.forEach(([n]) => { payload['q' + n] = val('q' + n); }); });
+
+  const btn = $('sbtn'); btn.disabled = true; btn.textContent = '⏳ جارٍ الحفظ...';
+  try {
+    // text/plain لتفادي طلب preflight مع Apps Script
+    const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    const r = await res.json();
+    if (r.status === 'ok') {
+      $('success-sub').textContent = 'الطفل ' + code + ' – الجولة: ' + payload.round;
+      $('success-screen').classList.add('visible'); return;
+    }
+    if (r.status === 'duplicate') toast('هذا الرمز مسجّل مسبقاً في الجولة نفسها (' + payload.round + ')', 'fail');
+    else toast('تعذّر الحفظ: ' + (r.message || 'خطأ غير معروف'), 'fail');
+  } catch (err) {
+    toast('تعذّر الإرسال، تحقق من الإنترنت وحاول مجدداً', 'fail');
+  } finally { btn.disabled = false; btn.textContent = '💾 حفظ الاستمارة'; }
+});
+</script>
+</body>
+</html>
